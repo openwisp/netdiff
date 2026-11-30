@@ -485,17 +485,6 @@ Run tests with:
 For a focused run, pass a test label such as
 ``tests.test_olsr.TestOlsrParser``.
 
-Alternatively, you can use the ``nose2`` command (which has a ton of
-available options):
-
-.. code-block:: shell
-
-    nose2
-    nose2 tests.test_olsr  # run only olsr related tests
-    nose2 tests/test_olsr.py  # variant form of the previous command
-    nose2 tests.test_olsr:TestOlsrParser  # variant form of the previous command
-    nose2 tests.test_olsr:TestOlsrParser.test_parse  # run specific test
-
 See test coverage with:
 
 .. code-block:: shell
