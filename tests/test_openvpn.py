@@ -102,16 +102,17 @@ class TestOpenvpnParser(TestCase):
             if "common_name" in node["properties"]
         }
 
-        for common_name, address, port in [
-            ("udp4-client", "181.126.36.3", 1194),
-            ("tcp4-client", "181.126.36.4", 1194),
-            ("udp6-client", "2001:db8::3", 1194),
-            ("tcp6-client", "2001:db8::4", 1194),
+        for common_name, address, port, local_address in [
+            ("udp4-client", "181.126.36.3", 1194, "10.0.0.3"),
+            ("tcp4-client", "181.126.36.4", 1194, "10.0.0.4"),
+            ("udp6-client", "2001:db8::3", 1194, "2001:db8:1::3"),
+            ("tcp6-client", "2001:db8::4", 1194, "2001:db8:1::4"),
         ]:
             with self.subTest(common_name=common_name):
                 properties = nodes[common_name]["properties"]
                 self.assertEqual(properties["real_address"], address)
                 self.assertEqual(properties["port"], port)
+                self.assertEqual(nodes[common_name]["local_addresses"], [local_address])
 
     def test_label_diff_added(self):
         old = OpenvpnParser({})
