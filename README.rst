@@ -8,23 +8,15 @@ netdiff
 .. image:: https://coveralls.io/repos/openwisp/netdiff/badge.svg
     :target: https://coveralls.io/r/openwisp/netdiff
 
-.. image:: https://img.shields.io/librariesio/release/github/openwisp/netdiff
-    :target: https://libraries.io/github/openwisp/netdiff#repository_dependencies
-    :alt: Dependency monitoring
-
 .. image:: https://img.shields.io/gitter/room/nwjs/nw.js.svg?style=flat-square
     :target: https://gitter.im/openwisp/general
 
 .. image:: https://badge.fury.io/py/netdiff.svg
-    :target: http://badge.fury.io/py/netdiff
+    :target: https://pypi.org/project/netdiff/
 
 .. image:: https://pepy.tech/badge/netdiff
     :target: https://pepy.tech/project/netdiff
     :alt: downloads
-
-.. image:: https://img.shields.io/badge/code%20style-black-000000.svg
-    :target: https://pypi.org/project/black/
-    :alt: code style: black
 
 ----
 
