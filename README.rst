@@ -61,6 +61,9 @@ the details of each networking software from which the data is retrieved.
 Install stable version from pypi
 --------------------------------
 
+The supported Python versions are the ones tested in the `CI workflow
+<https://github.com/openwisp/netdiff/blob/master/.github/workflows/ci.yml>`_.
+
 Install from pypi:
 
 .. code-block:: shell
