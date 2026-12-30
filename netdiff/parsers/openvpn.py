@@ -26,7 +26,7 @@ class OpenvpnParser(BaseParser):
             return parse_status(data)
         except (AttributeError, ParsingError) as e:
             msg = "OpenVPN parsing error: {0}".format(str(e))
-            raise ConversionException(msg, data=data)
+            raise ConversionException(msg, data=data) from e
 
     def parse(self, data):
         """

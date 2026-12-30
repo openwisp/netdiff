@@ -367,7 +367,8 @@ Exceptions
 ----------
 
 All the exceptions are subclasses of
-``netdiff.exceptions.NetdiffException``.
+``netdiff.exceptions.NetdiffException``. When netdiff wraps an underlying
+exception, the original is available via ``__cause__`` for debugging.
 
 ConversionException
 ~~~~~~~~~~~~~~~~~~~
@@ -411,8 +412,9 @@ TopologyRetrievalError
 
 ``netdiff.exceptions.TopologyRetrievalError``
 
-Raised when it is not possible to retrieve the topology data (eg: the URL
-might be temporary unreachable).
+Raised when it is not possible to retrieve the topology data, for example
+if the URL is unreachable or the HTTP response body cannot be decoded as
+UTF-8.
 
 Specialized features
 --------------------
