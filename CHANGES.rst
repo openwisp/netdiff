@@ -1,6 +1,20 @@
 Changelog
 =========
 
+Version 1.3.2 [2026-12-30]
+--------------------------
+
+Bugfixes
+~~~~~~~~
+
+- Preserved causes of topology retrieval and parsing errors `#196
+  <https://github.com/openwisp/netdiff/issues/196>`_
+
+  Report invalid UTF-8 HTTP responses and the reported malformed NetJSON
+  node data as netdiff exceptions. Include enough detail in the messages
+  for applications to show them directly, and explicitly chain the
+  original exceptions when translating errors for callers.
+
 Version 1.3.1 [2026-10-21]
 --------------------------
 
