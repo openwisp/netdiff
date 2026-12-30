@@ -62,7 +62,7 @@ class OlsrParser(BaseParser):
                     "neighbor_link_quality": link["neighborLinkQuality"],
                 }
             except KeyError as e:
-                raise ParserError('Parse error, "%s" key not found' % e)
+                raise ParserError('Parse error, "%s" key not found' % e) from e
             # add nodes with their local_addresses
             for node in [source, target]:
                 if node not in alias_dict:
@@ -90,8 +90,8 @@ class OlsrParser(BaseParser):
         try:
             start = lines.index("Table: Topology") + 2
             end = lines[start:].index("") + start
-        except ValueError:
-            raise ParserError("Unrecognized format")
+        except ValueError as e:
+            raise ParserError("Unrecognized format") from e
         topology_lines = lines[start:end]
         # convert topology section to jsoninfo format
         topology = []
@@ -111,8 +111,8 @@ class OlsrParser(BaseParser):
         try:
             start = lines.index("Table: MID") + 2
             end = lines[start:].index("") + start
-        except ValueError:
-            raise ParserError("Unrecognized format")
+        except ValueError as e:
+            raise ParserError("Unrecognized format") from e
         mid_lines = lines[start:end]
         # convert mid section to jsoninfo format
         mid = []

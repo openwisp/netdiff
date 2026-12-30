@@ -21,8 +21,9 @@ class TestBatmanTxtinfoParser(TestCase):
         self.assertIsInstance(properties["weight"], float)
 
     def test_parse_exception(self):
-        with self.assertRaises(ParserError):
+        with self.assertRaises(ParserError) as error:
             BatmanParser("WRONG")
+        self.assertIsInstance(error.exception.__cause__, ValueError)
 
     def test_json_dict(self):
         p = BatmanParser(iulinet)

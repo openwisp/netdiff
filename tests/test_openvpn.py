@@ -1,6 +1,7 @@
 import os
 
 import networkx
+from openvpn_status.parser import ParsingError
 
 from netdiff import OpenvpnParser, diff
 from netdiff.exceptions import ConversionException
@@ -81,12 +82,9 @@ class TestOpenvpnParser(TestCase):
         self.assertIn("", labels)
 
     def test_bogus_data(self):
-        try:
+        with self.assertRaises(ConversionException) as error:
             OpenvpnParser(data="{%$^*([[zsde4323@#}")
-        except ConversionException:
-            pass
-        else:
-            self.fail("ConversionException not raised")
+        self.assertIsInstance(error.exception.__cause__, ParsingError)
 
     def test_empty_dict(self):
         OpenvpnParser(data={})
