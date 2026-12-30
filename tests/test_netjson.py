@@ -1,3 +1,4 @@
+import json
 import os
 
 import networkx
@@ -190,7 +191,7 @@ class TestNetJsonParser(TestCase):
             )
 
     def test_parse_exception4(self):
-        with self.assertRaises(ParserError):
+        with self.assertRaises(ParserError) as error:
             NetJsonParser(
                 {
                     "type": "NetworkGraph",
@@ -205,6 +206,7 @@ class TestNetJsonParser(TestCase):
                     "links": [{"wrong": "10.150.0.3"}, {"wrong": "10.150.0.3"}],
                 }
             )
+        self.assertIsInstance(error.exception.__cause__, KeyError)
 
     def test_json_dict(self):
         p = NetJsonParser(links2)
@@ -359,3 +361,19 @@ class TestNetJsonParser(TestCase):
         self.assertEqual(link["cost"], 1048)
         self.assertEqual(link["cost_text"], "")
         self.assertEqual(link["properties"], {})
+
+    def test_nodes_not_iterable(self):
+        data = json.loads(links2)
+        data["nodes"] = 5
+        with self.assertRaisesRegex(ParserError, "nodes must be an array") as error:
+            NetJsonParser(data)
+        self.assertIsInstance(error.exception.__cause__, TypeError)
+
+    def test_missing_node_id(self):
+        data = json.loads(links2)
+        del data["nodes"][0]["id"]
+        with self.assertRaisesRegex(
+            ParserError, r"nodes\[0\]\.id is required"
+        ) as error:
+            NetJsonParser(data)
+        self.assertIsInstance(error.exception.__cause__, KeyError)

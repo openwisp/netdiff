@@ -1,5 +1,6 @@
 import os
 import unittest
+from json import JSONDecodeError
 
 import responses
 from requests.exceptions import ConnectionError
@@ -65,14 +66,16 @@ class TestBaseParser(unittest.TestCase):
         responses.add_callback(
             responses.GET, "http://connectionerror.com", callback=request_callback
         )
-        with self.assertRaises(TopologyRetrievalError):
+        with self.assertRaises(TopologyRetrievalError) as error:
             BaseParser(url="http://connectionerror.com")
+        self.assertIsInstance(error.exception.__cause__, ConnectionError)
 
     @mock.patch("netdiff.parsers.base.telnetlib.Telnet")
     def test_telnet_retrieval_error(self, MockClass):
         MockClass.side_effect = ValueError("testing exception")
-        with self.assertRaises(TopologyRetrievalError):
+        with self.assertRaises(TopologyRetrievalError) as error:
             BaseParser(url="telnet://wrong.com")
+        self.assertIs(error.exception.__cause__, MockClass.side_effect)
 
     @mock.patch("netdiff.parsers.base.telnetlib.Telnet")
     def test_telnet_retrieval(self, MockClass):
@@ -86,8 +89,9 @@ class TestBaseParser(unittest.TestCase):
         telnet.close.assert_called_once_with()
 
     def test_topology_retrieval_error_file(self):
-        with self.assertRaises(TopologyRetrievalError):
+        with self.assertRaises(TopologyRetrievalError) as error:
             BaseParser(file="./tests/static/wrong.json")
+        self.assertIsInstance(error.exception.__cause__, FileNotFoundError)
 
     def test_parse_json_string(self):
         p = BaseParser(data="{}")
@@ -100,8 +104,9 @@ class TestBaseParser(unittest.TestCase):
         self.assertIsInstance(p.original_data, dict)
 
     def test_parse_conversion_exception(self):
-        with self.assertRaises(ConversionException):
+        with self.assertRaises(ConversionException) as error:
             BaseParser(data="wrong [] ; .")
+        self.assertIsInstance(error.exception.__cause__, JSONDecodeError)
 
     def test_parse_error(self):
         with self.assertRaises(ConversionException):
@@ -124,3 +129,16 @@ class TestBaseParser(unittest.TestCase):
             _netjson_networkgraph(None, None, None, None, [], [])
         with self.assertRaises(NetJsonError):
             _netjson_networkgraph("bgp", None, None, None, [], [])
+
+    @responses.activate
+    def test_topology_retrieval_error_http_invalid_utf8(self):
+        url = "http://localhost:9090"
+        responses.add(responses.GET, url, body=b'{"label":"\xff"}')
+        with self.assertRaisesRegex(
+            TopologyRetrievalError,
+            "Could not decode the topology HTTP response as UTF-8: "
+            "invalid start byte at position 10",
+        ) as error:
+            BaseParser(url=url)
+        self.assertIsInstance(error.exception.__cause__, UnicodeDecodeError)
+        self.assertEqual(error.exception.__cause__.start, 10)

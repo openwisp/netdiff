@@ -56,8 +56,9 @@ class TestOlsrParser(TestCase):
             OlsrParser('{ "test": "test" }')
 
     def test_parse_exception2(self):
-        with self.assertRaises(ParserError):
+        with self.assertRaises(ParserError) as error:
             OlsrParser('{ "topology": [{ "a": "a" }], "mid": [] }')
+        self.assertIsInstance(error.exception.__cause__, KeyError)
 
     def test_parse_exception_mid(self):
         with self.assertRaises(ParserError):

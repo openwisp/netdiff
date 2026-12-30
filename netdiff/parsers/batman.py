@@ -30,8 +30,8 @@ class BatmanParser(BaseParser):
         lines = data.split("\n")
         try:
             start = lines.index("Table: Topology") + 2
-        except ValueError:
-            raise ParserError("Unrecognized format")
+        except ValueError as e:
+            raise ParserError("Unrecognized format") from e
         topology_lines = [line for line in lines[start:] if line]
         # convert to python list
         parsed_lines = []

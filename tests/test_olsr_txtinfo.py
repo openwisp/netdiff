@@ -29,14 +29,17 @@ class TestOlsrTxtinfoParser(TestCase):
         self.assertIsInstance(properties["local_addresses"], list)
 
     def test_parse_exception_topology(self):
-        with self.assertRaises(ParserError):
+        with self.assertRaises(ParserError) as error:
             OlsrParser("clearly wrong")
-        with self.assertRaises(ParserError):
+        self.assertIsInstance(error.exception.__cause__, ValueError)
+        with self.assertRaises(ParserError) as error:
             OlsrParser("Table: Topology\n......")
+        self.assertIsInstance(error.exception.__cause__, ValueError)
 
     def test_parse_exception_mid(self):
-        with self.assertRaises(ParserError):
+        with self.assertRaises(ParserError) as error:
             OlsrParser("Table: Topology\n\n\nMISSING MID")
+        self.assertIsInstance(error.exception.__cause__, ValueError)
 
     def test_json_dict(self):
         p = OlsrParser(links2)

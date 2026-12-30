@@ -55,8 +55,9 @@ class TestWireguardParser(TestCase):
         self.assertEqual(len(graph.edges), 5)
 
     def test_parse_exception(self):
-        with self.assertRaises(ParserError):
+        with self.assertRaises(ParserError) as error:
             WireguardParser("WRONG")
+        self.assertIsInstance(error.exception.__cause__, ValueError)
 
     def test_parse_allowed_ips_absent(self):
         p = WireguardParser(wg_dump_no_allowed_ip)

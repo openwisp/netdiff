@@ -96,19 +96,20 @@ class BaseParser(object):
         """
         if isinstance(data, dict):
             return data
-        elif isinstance(data, str):
+        message = "Could not recognize format"
+        if isinstance(data, str):
             # assuming is JSON
             try:
                 return json.loads(data)
-            except ValueError:
-                pass
-        raise ConversionException("Could not recognize format", data=data)
+            except ValueError as e:
+                raise ConversionException(message, data=data) from e
+        raise ConversionException(message, data=data)
 
     def _get_file(self, path):
         try:
             return open(path).read()
         except Exception as e:
-            raise TopologyRetrievalError(e)
+            raise TopologyRetrievalError(e) from e
 
     def _get_http(self, url):
         try:
@@ -116,17 +117,24 @@ class BaseParser(object):
                 url.geturl(), verify=self.verify, timeout=self.timeout
             )
         except Exception as e:
-            raise TopologyRetrievalError(e)
+            raise TopologyRetrievalError(e) from e
         if response.status_code != 200:
             msg = "Expecting HTTP 200 ok, got {0}".format(response.status_code)
             raise TopologyRetrievalError(msg)
-        return response.content.decode()
+        try:
+            return response.content.decode()
+        except UnicodeDecodeError as e:
+            msg = (
+                "Could not decode the topology HTTP response as UTF-8: "
+                "{0} at position {1}".format(e.reason, e.start)
+            )
+            raise TopologyRetrievalError(msg) from e
 
     def _get_telnet(self, url):
         try:
             tn = telnetlib.Telnet(url.hostname, url.port, timeout=self.timeout)
         except Exception as e:
-            raise TopologyRetrievalError(e)
+            raise TopologyRetrievalError(e) from e
         tn.write(("\r\n").encode("ascii"))
         data = tn.read_all().decode("ascii")
         tn.close()
