@@ -28,9 +28,17 @@ class NetJsonParser(BaseParser):
         self.metric = data["metric"]
 
         # create graph
-        for node in data["nodes"]:
+        try:
+            nodes = enumerate(data["nodes"])
+        except TypeError as e:
+            raise ParserError("nodes must be an array") from e
+        for index, node in nodes:
+            try:
+                node_id = node["id"]
+            except KeyError as e:
+                raise ParserError("nodes[{0}].id is required".format(index)) from e
             graph.add_node(
-                node["id"],
+                node_id,
                 label=node["label"] if "label" in node else None,
                 local_addresses=node.get("local_addresses", []),
                 **node.get("properties", {})
@@ -42,7 +50,7 @@ class NetJsonParser(BaseParser):
                 cost = link["cost"]
                 cost_text = link.get("cost_text", "")
             except KeyError as e:
-                raise ParserError('Parse error, "%s" key not found' % e)
+                raise ParserError('Parse error, "%s" key not found' % e) from e
             properties = link.get("properties", {})
             graph.add_edge(source, dest, weight=cost, cost_text=cost_text, **properties)
         return graph

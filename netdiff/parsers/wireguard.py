@@ -26,8 +26,8 @@ class WireguardParser(BaseParser):
         lines = map(lambda line: line.split("\t"), data.strip().split("\n"))
         try:
             parsed_lines = self._parse_lines(lines)
-        except ValueError:
-            raise ParserError("Unrecognized format")
+        except ValueError as e:
+            raise ParserError("Unrecognized format") from e
         return parsed_lines
 
     def _parse_lines(self, lines):
